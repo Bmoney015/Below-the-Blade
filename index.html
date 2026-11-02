@@ -1373,22 +1373,13 @@ function renderTotals(){
   const max=Math.max(...ranked.map(n=>totals[n]),1);
   document.getElementById("totalsCallout").textContent=`Through Week ${replayWeek}`;
 
-  function rankAtChop(name){
-    const cw=replayChopWeek(name);
-    if(!cw)return null;
-    const chopTotals=replayCumulative(cw);
-    const field=replayAliveBeforeWeek(cw);
-    const rankedAtChop=[...field].sort((a,b)=>chopTotals[b]-chopTotals[a]);
-    return {rank:rankedAtChop.indexOf(name)+1, field:field.length};
-  }
-
   document.getElementById("totalsList").innerHTML=ranked.map((n,i)=>{
     const cw=replayChopWeek(n);
     const dead=cw && cw<=replayWeek;
     const crash=(n==="Nez" && replayWeek===5);
-    const chopRank=dead?rankAtChop(n):null;
-    const status=dead && chopRank
-      ? `🪓 W${cw} <span class="chop-rank-note">(${chopRank.rank}/${chopRank.field})</span>`
+    const chopRank=dead?getRankAtChop(n,cw):null;
+    const status=dead
+      ? (chopRank ? `🪓 W${cw} <span class="chop-rank-note">Entering W${cw}: #${chopRank.rank}/${chopRank.field}</span>` : `🪓 W${cw} <span class="chop-rank-note">Opening week</span>`)
       : `#${i+1}`;
     return `<div class="total-row ${dead?"dead":""} ${i===0?"leader":""} ${crash?"crash":""}">
       <img src="${REPLAY_HEADSHOTS[n]||""}" alt="${n}">
@@ -1500,16 +1491,26 @@ function reorderReplayRows(sorted,alive){
       const rank=row.querySelector('.replay-ranknum');
       if(rank) rank.textContent=String(alive.length);
       const detail=row.querySelector('.replay-rank');
-      if(detail) detail.textContent=`#${alive.length} / ${alive.length}`;
+      if(detail){
+        const rr=getRankAtChop(cut,replayWeek);
+        detail.textContent=rr?`Entering W${replayWeek}: #${rr.rank}/${rr.field}`:'Opening week';
+      }
     }
   }
 }
 
+// A chopped manager's strength is measured ENTERING the elimination week.
+// The disastrous chop-week score must never influence this historical ranking.
 function getRankAtChop(name,week){
-  const totals=replayCumulative(week);
-  const field=replayAliveBeforeWeek(week);
-  const ranked=[...field].sort((a,b)=>(totals[b]||0)-(totals[a]||0));
-  return {rank:ranked.indexOf(name)+1,field:field.length};
+  const w=Number(week);
+  if(!Number.isInteger(w) || w<=1) return null; // Week 1 has no prior results.
+  const field=replayAliveBeforeWeek(w);
+  if(!field.includes(name)) return null;
+  const totals=replayCumulative(w-1);
+  const own=totals[name];
+  // Competition rank: tied cumulative totals share the same rank.
+  const rank=1+field.filter(n=>totals[n]>own+1e-8).length;
+  return {rank,field:field.length,enteringWeek:w};
 }
 function bountyAmountForWeek(week){
   return Math.max(0,50*(17-week));
@@ -1527,7 +1528,9 @@ function showChopOverlay(name,week,score){
     document.getElementById('chopOverlayImg').alt=name;
     document.getElementById('chopOverlayName').textContent=name;
     document.getElementById('chopOverlayScore').textContent=`${(+score).toFixed(1)} POINTS · WEEK ${week}`;
-    document.getElementById('chopOverlayRank').textContent=`Season points rank at elimination: ${rr.rank}/${rr.field}`;
+    document.getElementById('chopOverlayRank').textContent=rr
+      ? `Entering Week ${week} · season points rank #${rr.rank}/${rr.field}`
+      : 'Opening week · no previous results';
 
     const eyebrow=document.getElementById('chopOverlayEyebrow');
     const stamp=document.getElementById('chopOverlayStamp');
@@ -1641,7 +1644,10 @@ function animateReplayWeek(){
           setTimeout(async()=>{
             if(row){
               row.classList.add("chopped");
-              row.querySelector(".replay-rank").textContent=`🪓 CHOPPED W${replayWeek}`;
+              const rr=getRankAtChop(cut,replayWeek);
+              row.querySelector(".replay-rank").textContent=rr
+                ? `🪓 W${replayWeek} · Entering #${rr.rank}/${rr.field}`
+                : `🪓 W${replayWeek} · Opening week`;
             }
             renderTotals();
             await showChopOverlay(cut,replayWeek,weekData[cut]);
