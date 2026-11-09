@@ -1922,7 +1922,7 @@ document.querySelectorAll('.mock-nav-btn').forEach(b=>b.addEventListener('click'
 document.getElementById('replayStartWeek').addEventListener('change',e=>{
   clearInterval(replayTimer);
   replayPaused=false;
-  replayWeek=Math.max(1,Math.min(6,+e.target.value||1));
+  replayWeek=Math.max(1,Math.min(Math.max(1,...Object.keys(REPLAY_CHOPPED).map(Number)),+e.target.value||1));
   renderReplayBase();
   document.getElementById('replayStory').textContent=`Week ${replayWeek} ready.`;
 });
@@ -2360,8 +2360,8 @@ function applyRealSeasonPresentation(){
 
   const completed=Object.keys(REPLAY_CHOPPED).map(Number).filter(Number.isFinite).sort((a,b)=>a-b);
   const maxWeek=completed.length?completed.at(-1):0;
-  const replaySel=document.getElementById('replayStartWeek');
-  if(replaySel){[...replaySel.options].forEach(o=>{if(Number(o.value)>Math.max(1,maxWeek))o.remove();});}
+  // Build the selector from the finalized chop ledger, not the original six demo options.
+  syncReplayWeekOptions();
   if(!maxWeek){
     const story=document.getElementById('replayStory'); if(story) story.innerHTML='<b>Season Replay unlocks after Week 1 is finalized.</b>';
     const list=document.getElementById('replayList'); if(list) list.innerHTML='<div class="real-empty"><b>No completed weeks yet.</b>The road to the blade starts with the first finalized chop.</div>';
@@ -2394,12 +2394,29 @@ function refreshEliminationVisuals(){
   });
 }
 
-function addReplayWeekOption(week){
+function syncReplayWeekOptions(){
   const sel=document.getElementById('replayStartWeek');
   if(!sel) return;
-  if(![...sel.options].some(o=>+o.value===week)){
-    const o=document.createElement('option');o.value=String(week);o.textContent=`Week ${week}`;sel.appendChild(o);
+  const weeks=Object.keys(REPLAY_CHOPPED).map(Number)
+    .filter(w=>Number.isInteger(w)&&w>=1).sort((a,b)=>a-b);
+  const previous=Number(sel.value);
+  sel.replaceChildren();
+  for(const week of weeks){
+    const option=document.createElement('option');
+    option.value=String(week);
+    option.textContent=`Week ${week}`;
+    sel.appendChild(option);
   }
+  if(weeks.length){
+    // Keep the replay's selected week visible, even after loading new completed weeks.
+    const selected=weeks.includes(replayWeek)?replayWeek:
+      (weeks.includes(previous)?previous:weeks[weeks.length-1]);
+    sel.value=String(selected);
+  }
+}
+function addReplayWeekOption(week){
+  // Kept as a compatibility entry point for completed-week updates.
+  syncReplayWeekOptions();
 }
 
 function updateCompletedLabels(week,chopped,score){
