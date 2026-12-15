@@ -756,7 +756,7 @@ select,input{
 .shoey-new .shoey-pending-art small{font-size:9px;letter-spacing:.075em;line-height:1.5;color:#8fa2b2;max-width:185px}
 @media(max-width:420px){.shoey-new-modal .shoey-detail-metrics b{font-size:21px}}
 </style>
-</head>
+<link rel="stylesheet" href="road.css?v=prod1"></head>
 <body>
 <header>
   <div class="eyebrow">18 ENTER · ONE SURVIVES</div>
@@ -770,7 +770,7 @@ select,input{
 </header>
 <nav class="mock-nav">
   <button class="mock-nav-btn active" data-page="dashboard">Dashboard</button>
-  <button class="mock-nav-btn" data-page="replay">Season Replay</button>
+  <button class="mock-nav-btn" data-page="replay">Road to the Blade</button>
   <button class="mock-nav-btn" data-page="graveyard">Graveyard</button>
 <button class="mock-nav-btn" data-page="shoey">👟 Shoey Wall of Shame</button>
 <button class="mock-nav-btn" data-page="factions">Faction Battle</button>
@@ -1164,6 +1164,7 @@ select,input{
 <tbody id="grimReaperRows"></tbody></table>
 </main>
 <main class="wrap mock-page" id="page-replay">
+<div id="roadHub"></div>
   <div class="notice"><b>SEASON REPLAY</b> — This animation uses final weekly scores only. It is a comparative replay, not a reconstruction of live scoring chronology.</div>
   <section class="panel replay-shell">
     <div class="replay-head">
@@ -2743,4 +2744,4 @@ renderReplayBase();
  }catch(e){console.warn('Chop Forecast unavailable',e)}
 })();
 </script>
-</body></html>
+<script src="road.js?v=prod1"></script></body></html>
