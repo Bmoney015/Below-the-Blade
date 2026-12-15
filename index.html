@@ -756,7 +756,7 @@ select,input{
 .shoey-new .shoey-pending-art small{font-size:9px;letter-spacing:.075em;line-height:1.5;color:#8fa2b2;max-width:185px}
 @media(max-width:420px){.shoey-new-modal .shoey-detail-metrics b{font-size:21px}}
 </style>
-<link rel="stylesheet" href="road.css?v=prod1"></head>
+<link rel="stylesheet" href="road.css?v=prod2"></head>
 <body>
 <header>
   <div class="eyebrow">18 ENTER · ONE SURVIVES</div>
@@ -1164,9 +1164,13 @@ select,input{
 <tbody id="grimReaperRows"></tbody></table>
 </main>
 <main class="wrap mock-page" id="page-replay">
+<nav id="roadJump" class="road-jump" aria-label="Road to the Blade sections"><button type="button" data-jump="roadGauntlet">Gauntlet</button><button type="button" data-jump="roadHeatmap">Heatmap</button><button type="button" data-jump="roadPath">Survival Path</button><button type="button" data-jump="roadReplay">Replay</button><button type="button" data-jump="roadRace">Points Race</button></nav>
 <div id="roadHub"></div>
+  <div class="road-relive kicker">RELIVE THE SEASON</div>
+  <section class="panel replay-shell road-animation-shell">
+  <details id="roadReplay" class="road-animation"><summary>Season Replay <small>Watch the weekly eliminations unfold</small></summary>
   <div class="notice"><b>SEASON REPLAY</b> — This animation uses final weekly scores only. It is a comparative replay, not a reconstruction of live scoring chronology.</div>
-  <section class="panel replay-shell">
+  <div class="road-replay-content">
     <div class="replay-head">
       <div>
         <div class="kicker">Road to the blade</div>
@@ -1200,9 +1204,12 @@ select,input{
     </div>
     <div class="replay-story" id="replayStory">Week 1 ready.</div>
     <div class="replay-list" id="replayList"></div>
-    <div class="totals-divider"></div>
+  </div></details>
+  <details id="roadRace" class="road-animation"><summary>Season Points Race <small>Watch cumulative scoring through the replay week</small></summary>
+  <p class="sub">Uses the Season Replay controls above. Open Replay to change the week or play the season.</p>
     <div class="totals-head"><div><div class="kicker">The bigger picture</div><h3>Season Points Race</h3><p class="sub">Cumulative points through the selected week. This is where a dominant season can collide with one catastrophic Sunday.</p></div><div class="totals-callout" id="totalsCallout">Through Week 1</div></div>
     <div class="totals-list" id="totalsList"></div>
+  </details>
     <div class="chop-overlay" id="chopOverlay" aria-hidden="true">
       <div class="chop-card">
         <div class="chop-axe">🪓</div>
@@ -2744,4 +2751,4 @@ renderReplayBase();
  }catch(e){console.warn('Chop Forecast unavailable',e)}
 })();
 </script>
-<script src="road.js?v=prod1"></script></body></html>
+<script src="road.js?v=prod2"></script></body></html>
